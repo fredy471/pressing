@@ -9,7 +9,6 @@ use App\Services\PaymentConfirmationService;
 use App\Services\PendingOrderService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
 use Illuminate\View\View;
 
@@ -59,15 +58,6 @@ class PaymentController extends Controller
             ->where('user_id', auth()->id())      // le polling est réservé au propriétaire
             ->firstOrFail();
 
-        if ($pendingOrder->status === 'en_attente' && $pendingOrder->fedapay_transaction_id) {
-            try {
-                if (Cache::add('fedapay-sync:' . $pendingOrder->id, 1, 8)) {
-                    $pendingOrder = $this->confirmation->syncFromFedapay($pendingOrder);
-                }
-            } catch (\Throwable $e) {
-                Log::warning('Vérification directe FedaPay impossible', ['error' => $e->getMessage()]);
-            }
-        }
 
         return response()->json([
             'status' => $pendingOrder->status,

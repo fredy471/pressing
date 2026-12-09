@@ -1,9 +1,6 @@
 <?php
-
 use Illuminate\Support\Facades\Route;
-
 use App\Http\Controllers\ProfileController;
-
 
 // Imports pour l'espace Client
 use App\Http\Controllers\Client\OrderController as ClientOrderController;
