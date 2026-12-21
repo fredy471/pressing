@@ -48,6 +48,7 @@ Route::middleware(['auth', 'role:client'])->prefix('client')->name('client.')->g
     // 1. Routes statiques/spécifiques EN PREMIER (évite les conflits avec {order})
     Route::get('/commandes/reprise', [ClientOrderController::class, 'resume'])->name('orders.resume');
     Route::get('/commandes/validation', [ClientOrderController::class, 'pending'])->name('orders.pending');
+    Route::post('/commandes/{reference}/annuler', [ClientOrderController::class, 'cancelPending'])->name('orders.cancel-pending');
 
     // 2. Historique des commandes
     Route::get('/mes-commandes', [ClientOrderController::class, 'index'])->name('orders.index');

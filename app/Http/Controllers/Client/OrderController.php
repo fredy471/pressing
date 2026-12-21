@@ -51,8 +51,9 @@ class OrderController extends Controller
 
     public function resume(PendingOrderService $pending): RedirectResponse
     {
-        if ($data = session()->pull('pending_order')) {
+        if ($data = session('pending_order')) {
             $pending->createFor(auth()->user(), $data);
+            session()->forget('pending_order');
             // On indique que cette commande vient d'une session restaurée
             session()->flash('session_restored', true);
         }
@@ -81,6 +82,24 @@ class OrderController extends Controller
         }
 
         return view('client.orders.pending', compact('pendingOrder', 'lines'));
+    }
+
+    public function cancelPending(string $reference): RedirectResponse
+    {
+        $pendingOrder = PendingOrder::where('reference', $reference)
+            ->where('user_id', auth()->id())
+            ->where('status', 'en_attente')
+            ->firstOrFail();
+
+        if ($pendingOrder->fedapay_transaction_id) {
+            return redirect()->route('client.orders.pending')->withErrors([
+                'payment' => 'Un paiement a déjà été lancé. Attendez la confirmation de FedaPay avant de créer une autre commande.',
+            ]);
+        }
+
+        $pendingOrder->update(['status' => 'annulee']);
+
+        return redirect()->route('client.orders.create');
     }
 
 

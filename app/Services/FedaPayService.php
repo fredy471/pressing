@@ -19,20 +19,24 @@ class FedaPayService
      */
     public function initiatePayment(PendingOrder $pendingOrder): string
     {
-        $transaction = Transaction::create([
-            'description' => 'Commande Presso — Réf. ' . substr($pendingOrder->reference, 0, 8),
-            'amount' => (int) $pendingOrder->total_amount,
-            'currency' => ['iso' => 'XOF'],
-            'callback_url' => route('client.payments.callback', $pendingOrder->reference),
-            'customer' => [
-                'firstname' => $pendingOrder->user->name,
-                'lastname' => '—',
-                'email' => $pendingOrder->user->email,
-                'phone_number' => ['number' => $pendingOrder->user->phone, 'country' => 'bj'],
-            ],
-        ]);
+        if ($pendingOrder->fedapay_transaction_id) {
+            $transaction = Transaction::retrieve($pendingOrder->fedapay_transaction_id);
+        } else {
+            $transaction = Transaction::create([
+                'description' => 'Commande Presso — Réf. ' . substr($pendingOrder->reference, 0, 8),
+                'amount' => (int) $pendingOrder->total_amount,
+                'currency' => ['iso' => 'XOF'],
+                'callback_url' => route('client.payments.callback', $pendingOrder->reference),
+                'customer' => [
+                    'firstname' => $pendingOrder->user->name,
+                    'lastname' => '—',
+                    'email' => $pendingOrder->user->email,
+                    'phone_number' => ['number' => $pendingOrder->user->phone, 'country' => 'bj'],
+                ],
+            ]);
 
-        $pendingOrder->update(['fedapay_transaction_id' => $transaction->id]);
+            $pendingOrder->update(['fedapay_transaction_id' => $transaction->id]);
+        }
 
         return $transaction->generateToken()->url;
     }

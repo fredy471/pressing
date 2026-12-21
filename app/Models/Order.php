@@ -41,11 +41,6 @@ class Order extends Model
         return $this->hasMany(Payment::class);
     }
 
-    public function notifications()
-    {
-        return $this->hasMany(AppNotification::class);
-    }
-
     protected static function booted(): void
     {
         static::creating(function (Order $order) {

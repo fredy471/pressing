@@ -1,5 +1,5 @@
 @extends('layouts.app')
-@section('title', 'Commande en attente de confirmation')
+@section('title', 'Commande en cours')
 @section('content')
 
 <div class="max-w-4xl mx-auto px-6 py-12">
@@ -121,27 +121,35 @@
         </div>
         @endif
 
-        <!-- Formulaire de validation finale -->
-        <form method="POST" action="{{ route('client.payments.initiate', ['reference' => $pendingOrder->reference]) }}" class="pt-4 border-t border-accent/15 flex flex-col sm:flex-row items-center justify-between gap-4">
-            @csrf
+        <div class="pt-4 border-t border-accent/15 flex flex-col sm:flex-row items-center justify-between gap-4">
             <div>
                 <span class="text-xs text-muted block">Prêt à valider ?</span>
                 <p class="text-xs text-text">Cliquez sur le bouton pour soumettre votre commande définitivement.</p>
             </div>
 
             <div class="flex items-center gap-3 w-full sm:w-auto">
-                <a href="{{ route('client.orders.create') }}"
-                    class="w-1/2 sm:w-auto text-center px-4 py-2.5 rounded-xl border border-muted/20 text-muted hover:text-text hover:bg-muted/10 text-xs font-medium transition">
-                    Modifier
-                </a>
+                @if (! $pendingOrder->fedapay_transaction_id)
+                <form method="POST" action="{{ route('client.orders.cancel-pending', ['reference' => $pendingOrder->reference]) }}" class="w-1/2 sm:w-auto">
+                    @csrf
+                    <button type="submit"
+                        class="w-full sm:w-auto px-4 py-2.5 rounded-xl border border-danger/20 text-danger hover:bg-danger/10 text-xs font-medium transition">
+                        Annuler
+                    </button>
+                </form>
+                @else
+                <p class="text-xs text-muted">Un paiement a déjà été initié chez FedaPay.</p>
+                @endif
 
-                <button type="submit"
-                    class="w-1/2 sm:w-auto inline-flex items-center justify-center gap-1.5 sm:gap-2 px-4 py-2 sm:px-6 sm:py-2.5 rounded-xl bg-accent text-inverse font-semibold text-xs sm:text-sm hover:opacity-95 transition shadow-sm cursor-pointer">
-                    <i class="fa-solid fa-check text-[10px] sm:text-xs"></i>
-                    <span>Confirmer la commande</span>
-                </button>
+                <form method="POST" action="{{ route('client.payments.initiate', ['reference' => $pendingOrder->reference]) }}" class="w-1/2 sm:w-auto">
+                    @csrf
+                    <button type="submit"
+                        class="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 sm:gap-2 px-4 py-2 sm:px-6 sm:py-2.5 rounded-xl bg-accent text-inverse font-semibold text-xs sm:text-sm hover:opacity-95 transition shadow-sm cursor-pointer">
+                        <i class="fa-solid fa-check text-[10px] sm:text-xs"></i>
+                        <span>{{ $pendingOrder->fedapay_transaction_id ? 'Reprendre le paiement' : 'Confirmer la commande' }}</span>
+                    </button>
+                </form>
             </div>
-        </form>
+        </div>
 
     </section>
     @else

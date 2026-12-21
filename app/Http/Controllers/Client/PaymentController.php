@@ -32,7 +32,21 @@ class PaymentController extends Controller
             $pendingOrder = $this->pendingOrderService->reprice($pendingOrder);
         }
 
-        return redirect($this->fedapayService->initiatePayment($pendingOrder));
+        try {
+            $paymentUrl = $this->fedapayService->initiatePayment($pendingOrder);
+        } catch (\FedaPay\Error\ApiConnection $exception) {
+            Log::error('Échec de l’initialisation du paiement FedaPay', [
+                'pending_order_id' => $pendingOrder->id,
+                'http_status' => $exception->getHttpStatus(),
+                'message' => $exception->getMessage(),
+            ]);
+
+            return redirect()->route('client.orders.pending')->withErrors([
+                'payment' => 'Le paiement n’a pas pu être démarré. Votre commande est conservée ; veuillez réessayer plus tard.',
+            ]);
+        }
+
+        return redirect($paymentUrl);
     }
 
     /**

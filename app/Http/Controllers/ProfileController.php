@@ -8,9 +8,6 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Redirect;
 use Illuminate\View\View;
-use App\Http\Controllers\Controller;
-use App\Http\Requests\PasswordUpdateRequest;
-use Illuminate\Support\Facades\Hash;
 
 class ProfileController extends Controller
 {
@@ -61,12 +58,4 @@ class ProfileController extends Controller
         return Redirect::to('/');
     }
 
-    public function updatePassword(PasswordUpdateRequest $request): RedirectResponse
-    {
-        $user = $request->user();
-        $user->update([
-            'password' => Hash::make($request->password),
-        ]);
-        return back()->with('success', 'Mot de passe mis à jour avec succès.');
-    }
 }
