@@ -19,15 +19,21 @@ class UserController extends Controller
      */
     public function index(Request $request): View
     {
+        $allowedRoles = ['agent', 'user'];
+        $role = $request->string('role')->toString();
+
         $users = User::with('roles')
             ->when($request->filled('search'), function ($query) use ($request) {
-                $search = $request->string('search');
+                $search = $request->string('search')->trim();
 
                 $query->where(function ($query) use ($search) {
                     $query->where('name', 'like', "%{$search}%")
                         ->orWhere('email', 'like', "%{$search}%")
                         ->orWhere('phone', 'like', "%{$search}%");
                 });
+            })
+            ->when(in_array($role, $allowedRoles, true), function ($query) use ($role) {
+                $query->whereHas('roles', fn($q) => $q->where('name', $role));
             })
             ->latest()
             ->paginate(10)
@@ -67,8 +73,26 @@ class UserController extends Controller
      */
     public function show(User $user): View
     {
-        $user->loadCount('orders');
-        return view('admin.users.show', compact('user'));
+        if ($user->hasRole('agent')) {
+            $user->loadCount([
+                'orders',
+                'assignedOrders as treated_orders_count' => fn ($query) => $query
+                    ->whereIn('status', ['recue', 'en_lavage', 'terminee', 'livree']),
+                'assignedOrders as pending_orders_count' => fn ($query) => $query
+                    ->where('status', 'en_attente'),
+            ]);
+        } else {
+            $user->loadCount('orders');
+        }
+
+        $orders = $user->hasRole('client')
+            ? $user->orders()
+                ->with('items.service')
+                ->latest()
+                ->paginate(10)
+            : null;
+
+        return view('admin.users.show', compact('user', 'orders'));
     }
 
     /**
@@ -97,6 +121,10 @@ class UserController extends Controller
         if (auth()->id() === $user->id()) {
             return redirect()->route('admin.users.index')
                 ->with('error', 'Impossible de supprimer votre propre compte.');
+        }
+
+        if (! $user->hasRole('agent')) {
+            return back()->with('error', 'Seuls les comptes agents peuvent être supprimés.');
         }
         $role = $user->getRoleNames()->first() ?? 'Aucun rôle';
         $user->delete();

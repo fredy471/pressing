@@ -34,9 +34,9 @@ class OrderController extends Controller
     public function show(Order $order): View
     {
         $order->load(['user', 'agent', 'items.service', 'items.clothesType', 'payments']);
-        $successfulPayment = $order->payments->firstWhere('statut', 'reussi');
+        $payment = $order->payments->sortByDesc('id')->first();
 
-        return view('admin.orders.show', compact('order', 'successfulPayment'));
+        return view('admin.orders.show', compact('order', 'payment'));
     }
 
 }

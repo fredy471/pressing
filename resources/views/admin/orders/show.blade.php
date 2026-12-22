@@ -123,13 +123,13 @@
         <div>
             <p class="text-muted text-xs uppercase tracking-wide font-mono">Paiement</p>
 
-            @if ($successfulPayment)
+            @if ($payment)
             <div class="p-3.5 rounded-xl bg-inverse/[0.02] border border-muted/10 flex items-center justify-between text-sm mt-2">
                 <span class="font-mono font-bold text-text">
-                    {{ number_format($order->payments->amount ?? $order->total_amount, 0, ',', ' ') }} F
+                    {{ number_format($payment->amount, 0, ',', ' ') }} F
                 </span>
-                <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-500">
-                    Payé
+                <span class="px-2.5 py-1 rounded-full text-xs font-semibold {{ $payment->status->badgeClasses() }}">
+                    {{ $payment->status->label() }}
                 </span>
             </div>
             @else

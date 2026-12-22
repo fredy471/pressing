@@ -19,9 +19,22 @@
         placeholder="Rechercher un nom, email ou téléphone..."
         class="w-full rounded-xl border-muted/20 bg-content px-4 py-2.5 text-sm text-text shadow-xs placeholder:text-xs focus:border-accent focus:ring-accent sm:w-80 md:placeholder:text-sm">
 
+    <select name="role"
+        class="rounded-xl border-muted/20 bg-content px-4 py-2.5 text-sm text-text shadow-xs focus:border-accent focus:ring-accent">
+        <option value="">Tous les rôles</option>
+        <option value="agent" @selected(request('role')==='agent' )>Agents</option>
+        <option value="user" @selected(request('role')==='user' )>Utilisateurs</option>
+    </select>
+
     <button type="submit" class="rounded-xl bg-accent/10 px-5 py-2.5 text-sm font-medium text-accent transition hover:bg-accent/20">
         Rechercher
     </button>
+
+    @if(request()->filled('search') || request()->filled('role'))
+    <a href="{{ url()->current() }}" class="rounded-xl px-3 py-2.5 text-sm text-muted transition hover:text-text">
+        Réinitialiser
+    </a>
+    @endif
 </form>
 
 <div class="bg-content rounded-xl border border-muted/10 mt-8 overflow-hidden">

@@ -10,6 +10,7 @@ use App\Services\PendingOrderService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\View\View;
 
 class PaymentController extends Controller
@@ -72,6 +73,18 @@ class PaymentController extends Controller
             ->where('user_id', auth()->id())      // le polling est réservé au propriétaire
             ->firstOrFail();
 
+        if ($pendingOrder->status === 'en_attente' && $pendingOrder->fedapay_transaction_id) {
+            $syncedPendingOrder = RateLimiter::attempt(
+                'fedapay-status-sync:' . $pendingOrder->id,
+                1,
+                fn () => $this->confirmation->syncFromFedapay($pendingOrder),
+                8,
+            );
+
+            if ($syncedPendingOrder instanceof PendingOrder) {
+                $pendingOrder = $syncedPendingOrder;
+            }
+        }
 
         return response()->json([
             'status' => $pendingOrder->status,
