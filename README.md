@@ -34,7 +34,21 @@ Presso intègre **FedaPay** afin de prendre en charge le parcours de paiement é
 
 ## Installation
 
-Les instructions d'installation seront complétées avec les prérequis et la configuration exacte du projet.
+### Déploiement sur Render avec Docker
+
+1. Créez un service **Web Service** depuis le dépôt et choisissez **Docker** comme environnement. Render utilisera le `Dockerfile` à la racine du projet.
+2. Dans Supabase, récupérez la chaîne de connexion PostgreSQL du **Session pooler**. Dans les variables d'environnement Render, ajoutez :
+   - `APP_KEY` : générez-la avec `php artisan key:generate --show`, puis enregistrez la valeur dans les variables du service Render.
+   - `APP_URL` : l'URL publique du service Render.
+   - `DB_URL` : la chaîne de connexion fournie par le Session pooler Supabase.
+   - `DB_SSLMODE=require` : impose une connexion PostgreSQL chiffrée.
+3. Configurez le chemin de vérification de santé Render sur `/up`.
+
+L'image configure PHP 8.3 et Apache, compile les assets Vite, et lance les migrations au démarrage du conteneur. Render fournit `PORT` automatiquement. Les variables de production incluent `APP_ENV=production`, `APP_DEBUG=false`, les sessions et le cache en base de données, ainsi qu'une file d'attente synchrone.
+
+Ajoutez également les identifiants FedaPay (`FEDAPAY_SECRET_KEY`, `FEDAPAY_PUBLIC_KEY` et, si nécessaire, `FEDAPAY_WEBHOOK_SECRET`) dans les variables Render, jamais dans le dépôt. Le système de fichiers du conteneur est éphémère ; utilisez un stockage objet si l'application doit conserver des fichiers téléversés.
+
+La base Supabase doit être accessible depuis Render ; utilisez bien le Session pooler et les paramètres de connexion fournis par Supabase. Les données de la base locale ne sont pas transférées automatiquement. Le fichier `.dockerignore` exclut `.env` et ses variantes du contexte Docker. Ne copiez pas les secrets du fichier local `.env` dans l'image.
 
 ## Statut du projet
 
