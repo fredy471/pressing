@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::table('decimal', function (Blueprint $table) {
+        Schema::table('payments', function (Blueprint $table) {
             $table->decimal('amount', 10, 2)->change();
         });
     }
@@ -21,7 +21,7 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::table('decimal', function (Blueprint $table) {
+        Schema::table('payments', function (Blueprint $table) {
             $table->unsignedBigInteger('amount')->change();
         });
     }
