@@ -20,7 +20,7 @@
                 <h4 class="mb-3.5 text-[0.78rem] font-semibold uppercase tracking-[0.06em] text-muted">Paiement accepté</h4>
                 <div class="flex flex-wrap gap-2.5 mt-1">
                     <span class="inline-block rounded-sm border border-muted px-2 py-1 text-[0.80em]  font-mono text-muted">Mobile Money</span>
-                    <span class="inline-block rounded-sm border border-muted px-2 py-1 text-[0.80em]  font-mono text-muted">Carte</span>
+                    <span class="inline-block rounded-sm border border-muted px-2 py-1 text-[0.80em]  font-mono text-muted">En espèce</span>
                 </div>
             </div>
         </div>
