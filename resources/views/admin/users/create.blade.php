@@ -6,7 +6,7 @@
 <div class=" flex items-start justify-center min-h-screen p-4">
 
     <div class="w-full max-w-md">
-        <h1 class="font-display font-bold text-xl md:text-2xl text-text mb-3">Nouvel utilisateur interne</h1>
+        <h1 class="font-display font-bold text-xl md:text-2xl text-text mb-3">Nouvel Agent interne</h1>
         <form method="POST" action="{{ route('admin.users.store') }}" class="sapce-y-5">
             @csrf
 
@@ -28,16 +28,9 @@
                     class="w-full rounded-lg border-muted/20 bg-content focus:border-accent focus:ring-accent text-sm placeholder:text-xs md:placeholder:text-sm" placeholder="01 XX XX XX XX">
             </div>
 
-            <div class="py-2">
-                <label class="block text-sm font-medium text-text mb-1.5 text-start">Rôle</label>
-                <select name="role" class="w-full rounded-lg border-muted/20 bg-content focus:border-accent focus:ring-accent text-sm">
-                    <option value="agent">Agent</option>
-                </select>
-            </div>
-
             <div class="flex gap-3 pt-3">
                 <button type="submit" class="bg-accent text-inverse font-medium text-xs md:text-sm px-6 py-2.5 rounded-full hover:opacity-90 transition">
-                    Créer l'utilisateur
+                    Créer un agent
                 </button>
                 <a href="{{ route('admin.users.index') }}" class="text-muted text-xs md:text-sm px-6 py-2.5 hover:text-text transition">
                     Annuler
