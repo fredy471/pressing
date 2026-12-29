@@ -82,18 +82,37 @@ class UserController extends Controller
 
         try {
             $user = DB::transaction(function () use ($data, $role) {
+                Log::info('DEBUG: début création utilisateur', [
+                    'email' => $data['email'],
+                    'role' => $role,
+                ]);
+
                 $user = User::create($data);
+
+                Log::info('DEBUG: utilisateur créé', [
+                    'user_id' => $user->id,
+                ]);
+
                 $user->assignRole($role);
+
+                Log::info('DEBUG: rôle attribué', [
+                    'user_id' => $user->id,
+                    'role' => $role,
+                ]);
 
                 return $user;
             });
         } catch (\Throwable $e) {
-            Log::error('Erreur lors de la création de l’agent', [
-                'error' => $e->getMessage(),
+            Log::error('DEBUG: échec création agent', [
+                'exception' => get_class($e),
+                'message' => $e->getMessage(),
+                'file' => $e->getFile(),
+                'line' => $e->getLine(),
+                'trace' => $e->getTraceAsString(),
             ]);
 
             return back()->withInput()->withErrors([
-                'error' => 'Impossible de créer cet agent. Veuillez réessayer.',
+                'error' => 'Impossible de créer cet agent. Consultez les logs.',
             ]);
         }
 
