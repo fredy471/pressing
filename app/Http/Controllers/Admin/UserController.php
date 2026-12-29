@@ -75,7 +75,7 @@ class UserController extends Controller
                 ]);
         }
 
-        $data['password'] = Password::Hash(Str::random(64));
+        $data['password'] = Hash::make(Str::random(64));
         $data['created_by'] = auth()->id();
 
         unset($data['role']);
