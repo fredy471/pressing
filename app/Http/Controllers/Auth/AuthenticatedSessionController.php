@@ -7,13 +7,12 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
-use Spatie\Permission\Traits\HasRoles;
+
 
 // use App\Models\User;
 
 class AuthenticatedSessionController extends Controller
 {
-    use HasRoles;
     /**
      * Display the login view.
      */

@@ -13,6 +13,7 @@ use Illuminate\Support\Facades\Hash;
 use App\Http\Requests\Admin\UpdateUserRequest;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Password;
+use Illuminate\Support\Facades\Log;
 
 class UserController extends Controller
 {
@@ -52,39 +53,77 @@ class UserController extends Controller
         return view('admin.users.create');
     }
 
+
+
     /**
      * Store a newly created resource in storage.
      */
     public function store(StoreUserRequest $request): RedirectResponse
     {
         $data = $request->validated();
+
         $role = $data['role'] ?? 'agent';
-        $data['password'] = Hash::make(Str::random(64));
+
+        $email = $data['email'];
+
+        // Vérifier si l'adresse email existe déjà.
+        if (User::where('email', $email)->exists()) {
+            return back()
+                ->withInput()
+                ->withErrors([
+                    'email' => 'Impossible d\'utiliser cet adresse.',
+                ]);
+        }
+
+        $data['password'] = Password::Hash(Str::random(64));
         $data['created_by'] = auth()->id();
+
         unset($data['role']);
 
+        try {
+            $user = DB::transaction(function () use ($data, $role) {
+                $user = User::create($data);
+                $user->assignRole($role);
 
-        $user = DB::transaction(function () use ($data, $role) {
-            $user = User::create($data);
-            $user->assignRole($role);
+                return $user;
+            });
+        } catch (\Throwable $e) {
+            Log::error('Erreur lors de la création de l’agent', [
+                'error' => $e->getMessage(),
+            ]);
 
-            return $user;
-        });
+            return back()->withInput()->withErrors([
+                'error' => 'Impossible de créer cet agent. Veuillez réessayer.',
+            ]);
+        }
 
-        $status = Password::sendResetLink([
-            'email' => $user->email,
-        ]);
+        try {
+            $status = Password::sendResetLink([
+                'email' => $user->email,
+            ]);
 
-        if ($status === Password::RESET_LINK_SENT) {
-            return redirect()
-                ->route('admin.users.index')
-                ->with('success', 'Agent créé avec succès. Un lien de définition du mot de passe a été envoyé par email.');
+            if ($status === Password::RESET_LINK_SENT) {
+                return redirect()
+                    ->route('admin.users.index')
+                    ->with('success', 'Agent créé avec succès. Un lien de définition du mot de passe a été envoyé par email.');
+            }
+
+            Log::warning('Échec de génération du lien de réinitialisation', [
+                'user_id' => $user->id,
+                'status' => $status,
+            ]);
+        } catch (\Throwable $e) {
+            Log::error('Erreur lors de l’envoi du lien de définition du mot de passe', [
+                'user_id' => $user->id,
+                'error' => $e->getMessage(),
+            ]);
         }
 
         return redirect()
             ->route('admin.users.index')
-            ->with('warning', 'Agent créé, mais le lien de définition du mot de passe n’a pas pu être envoyé.');
+            ->with('warning', 'Agent créé, mais le lien de définition du mot de passe n’a pas pu être envoyé. Vous pourrez réessayer.');
     }
+
 
     /**
      * Display the specified resource.

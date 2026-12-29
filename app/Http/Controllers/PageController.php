@@ -11,6 +11,17 @@ class PageController extends Controller
 {
     public function index()
     {
+
+        $user = auth()->user();
+
+        if ($user) {
+            return match (true) {
+                $user->hasRole('admin') => redirect()->route('admin.dashboard'),
+                $user->hasRole('agent') => redirect()->route('agent.dashboard'),
+                default => redirect()->route('client.orders.create'),
+            };
+        }
+
         $services = Service::active()
             ->withMin(['prices as min_price' => fn($q) =>
             $q->whereHas('clothesType', fn($c) => $c->active())], 'price')
@@ -22,7 +33,7 @@ class PageController extends Controller
             ->header('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0')
             ->header('Pragma', 'no-cache');
     }
-    
+
     public function contact()
     {
         return response()
