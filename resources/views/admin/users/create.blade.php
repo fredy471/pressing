@@ -16,23 +16,22 @@
                     class="w-full rounded-lg border-muted/20 bg-content focus:border-accent focus:ring-accent text-sm placeholder:text-xs md:placeholder:text-sm" placeholder="desire doe">
             </div>
 
-            <div  class="py-2">
+            <div class="py-2">
                 <label class="block text-sm font-medium text-text text-start mb-1.5">Email</label>
                 <input type="email" name="email" value="{{ old('email') }}" required
                     class="w-full rounded-lg border-muted/20 bg-content focus:border-accent focus:ring-accent text-sm placeholder:text-xs md:placeholder:text-sm" placeholder="doe@gmail.com">
             </div>
 
-            <div  class="py-2">
+            <div class="py-2">
                 <label class="block text-sm font-medium text-text mb-1.5 text-start">Téléphone</label>
                 <input type="tel" name="phone" value="{{ old('phone') }}" required
                     class="w-full rounded-lg border-muted/20 bg-content focus:border-accent focus:ring-accent text-sm placeholder:text-xs md:placeholder:text-sm" placeholder="01 XX XX XX XX">
             </div>
 
-            <div  class="py-2">
+            <div class="py-2">
                 <label class="block text-sm font-medium text-text mb-1.5 text-start">Rôle</label>
                 <select name="role" class="w-full rounded-lg border-muted/20 bg-content focus:border-accent focus:ring-accent text-sm">
                     <option value="agent">Agent</option>
-                    <option value="admin">Admin</option>
                 </select>
             </div>
 

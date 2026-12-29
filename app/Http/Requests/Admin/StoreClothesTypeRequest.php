@@ -34,6 +34,7 @@ class StoreClothesTypeRequest extends FormRequest
         return [
             'name' => 'veuillez saisir un nom',
             'category' => 'veuillez saisir la categorie',
+            'name.unique' => 'ce type de vetemeent existe déjà',
         ];
     }
 }

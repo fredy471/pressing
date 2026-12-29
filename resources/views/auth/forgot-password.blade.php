@@ -1,27 +1,58 @@
-<x-guest-layout>
-    <div class="mb-4 text-sm text-muted">
-        Mot de passe oublié ? Saisissez l’adresse e-mail associée à votre compte. Nous vous enverrons un lien pour en choisir un nouveau.
+@extends('layouts.app')
+@section('title', 'Réinitialiser le mot de passe')
+@section('content')
+<div class="w-full max-w-md mx-auto px-4 py-12">
+
+    <!-- En-tête du formulaire -->
+    <div class="text-center mb-8">
+        <h1 class="font-display font-bold text-2xl text-text">Choisir un nouveau mot de passe</h1>
+        <p class="text-muted text-sm mt-1">Définissez un nouveau mot de passe pour votre compte</p>
     </div>
 
+    <!-- Statut de session / Erreurs -->
     <x-auth-session-status class="mb-4" :status="session('status')" />
 
-    <form method="POST" action="{{ route('password.email') }}">
+    <form method="POST" action="{{ route('password.store') }}" class="space-y-5">
         @csrf
 
+        <input type="hidden" name="token" value="{{ $request->route('token') }}">
+
+        <!-- Email -->
         <div>
-            <x-input-label for="email" value="Adresse e-mail" />
-            <x-text-input id="email" class="block mt-1 w-full" type="email" name="email" :value="old('email')" required autofocus autocomplete="email" />
-            <x-input-error :messages="$errors->get('email')" class="mt-2" />
+            <label for="email" class="block text-sm font-medium text-text mb-1.5">{{ __('Email') }}</label>
+            <input id="email" type="email" name="email" value="{{ old('email', $request->email) }}" required autofocus autocomplete="username"
+                class="w-full rounded-lg border-muted/20 bg-bg text-text focus:border-accent focus:ring-accent text-sm">
+            <x-input-error :messages="$errors->get('email')" class="mt-1.5 text-xs text-red-500" />
         </div>
 
-        <div class="flex items-center justify-end mt-4">
-            <x-button type="submit">
-                Envoyer le lien de réinitialisation
-            </x-button>
+        <!-- Nouveau mot de passe -->
+        <div>
+            <label for="password" class="block text-sm font-medium text-text mb-1.5">{{ __('Nouveau mot de passe') }}</label>
+            <input id="password" type="password" name="password" required autocomplete="new-password"
+                class="w-full rounded-lg border-muted/20 bg-bg text-text focus:border-accent focus:ring-accent text-sm">
+            <x-input-error :messages="$errors->get('password')" class="mt-1.5 text-xs text-red-500" />
         </div>
+
+        <!-- Confirmation -->
+        <div>
+            <label for="password_confirmation" class="block text-sm font-medium text-text mb-1.5">{{ __('Confirmer le mot de passe') }}</label>
+            <input id="password_confirmation" type="password" name="password_confirmation" required autocomplete="new-password"
+                class="w-full rounded-lg border-muted/20 bg-bg text-text focus:border-accent focus:ring-accent text-sm">
+            <x-input-error :messages="$errors->get('password_confirmation')" class="mt-1.5 text-xs text-red-500" />
+        </div>
+
+        <!-- Bouton de validation -->
+        <button type="submit"
+            class="w-full bg-accent text-inverse font-medium text-sm py-3 rounded-full hover:opacity-90 transition">
+            {{ __('Réinitialiser le mot de passe') }}
+        </button>
+
+        <!-- Retour connexion -->
+        @if (Route::has('login'))
+        <p class="text-center text-sm text-muted pt-2">
+            <a href="{{ route('login') }}" class="text-accent font-medium hover:underline">Retour à la connexion</a>
+        </p>
+        @endif
     </form>
-
-    <p class="mt-4 text-center text-sm text-muted">
-        <a href="{{ route('login') }}" class="text-accent hover:underline">Retour à la connexion</a>
-    </p>
-</x-guest-layout>
+</div>
+@endsection

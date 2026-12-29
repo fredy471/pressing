@@ -34,6 +34,7 @@ class StoreServiceRequest extends FormRequest
         return [
             'name' => 'votre nom est obligatoire',
             'description' => 'vous devez saisir une description de ce service',
+            'name.unique' => 'ce service existe déjà'
         ];
     }
 }

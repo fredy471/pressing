@@ -11,6 +11,8 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Hash;
 use App\Http\Requests\Admin\UpdateUserRequest;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Password;
 
 class UserController extends Controller
 {
@@ -56,16 +58,32 @@ class UserController extends Controller
     public function store(StoreUserRequest $request): RedirectResponse
     {
         $data = $request->validated();
-        $role = $data['role'];
-        $temporaryPassword = Str::random(8);
-        $data['password'] = Hash::make($temporaryPassword);
+        $role = $data['role'] ?? 'agent';
+        $data['password'] = Hash::make(Str::random(64));
         $data['created_by'] = auth()->id();
         unset($data['role']);
-        // TODO : envoyer $temporaryPassword au user via email/WhatsApp
-        // Mail::to($user->email)->send(new TemporaryPasswordMail($temporaryPassword));
-        $user = User::create($data);
-        $user->assignRole($role);
-        return redirect()->route('admin.users.index')->with('success', 'Utilisateur cree avec success. !');
+
+
+        $user = DB::transaction(function () use ($data, $role) {
+            $user = User::create($data);
+            $user->assignRole($role);
+
+            return $user;
+        });
+
+        $status = Password::sendResetLink([
+            'email' => $user->email,
+        ]);
+
+        if ($status === Password::RESET_LINK_SENT) {
+            return redirect()
+                ->route('admin.users.index')
+                ->with('success', 'Agent créé avec succès. Un lien de définition du mot de passe a été envoyé par email.');
+        }
+
+        return redirect()
+            ->route('admin.users.index')
+            ->with('warning', 'Agent créé, mais le lien de définition du mot de passe n’a pas pu être envoyé.');
     }
 
     /**
@@ -76,9 +94,9 @@ class UserController extends Controller
         if ($user->hasRole('agent')) {
             $user->loadCount([
                 'orders',
-                'assignedOrders as treated_orders_count' => fn ($query) => $query
+                'assignedOrders as treated_orders_count' => fn($query) => $query
                     ->whereIn('status', ['recue', 'en_lavage', 'terminee', 'livree']),
-                'assignedOrders as pending_orders_count' => fn ($query) => $query
+                'assignedOrders as pending_orders_count' => fn($query) => $query
                     ->where('status', 'en_attente'),
             ]);
         } else {
@@ -87,9 +105,9 @@ class UserController extends Controller
 
         $orders = $user->hasRole('client')
             ? $user->orders()
-                ->with('items.service')
-                ->latest()
-                ->paginate(10)
+            ->with('items.service')
+            ->latest()
+            ->paginate(10)
             : null;
 
         return view('admin.users.show', compact('user', 'orders'));
