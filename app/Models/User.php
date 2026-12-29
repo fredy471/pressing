@@ -13,12 +13,14 @@ use Illuminate\Notifications\Notifiable;
 use Spatie\Permission\Traits\HasRoles;
 use App\Notifications\PressoResetPasswordNotification;
 
-#[Fillable(['name', 'email', 'phone', 'domicile', 'password', 'created_by'])]
-#[Hidden(['password', 'remember_token'])]
+
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable, HasRoles, SoftDeletes;
+    
+    protected $fillable = ['name', 'email', 'phone', 'domicile', 'password', 'created_by'];
+    protected $hidden = ['password', 'remember_token'];
 
     protected function casts(): array
     {

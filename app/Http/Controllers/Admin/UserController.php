@@ -9,7 +9,6 @@ use Illuminate\View\View;
 use App\Http\Requests\Admin\StoreUserRequest;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Str;
-use Illuminate\Support\Facades\Hash;
 use App\Http\Requests\Admin\UpdateUserRequest;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Password;
@@ -75,44 +74,25 @@ class UserController extends Controller
                 ]);
         }
 
-        $data['password'] = Hash::make(Str::random(64));
+        $data['password'] = Str::random(64);
         $data['created_by'] = auth()->id();
 
         unset($data['role']);
 
         try {
             $user = DB::transaction(function () use ($data, $role) {
-                Log::info('DEBUG: début création utilisateur', [
-                    'email' => $data['email'],
-                    'role' => $role,
-                ]);
-
                 $user = User::create($data);
-
-                Log::info('DEBUG: utilisateur créé', [
-                    'user_id' => $user->id,
-                ]);
-
                 $user->assignRole($role);
-
-                Log::info('DEBUG: rôle attribué', [
-                    'user_id' => $user->id,
-                    'role' => $role,
-                ]);
-
+                Log::info('compte agent cree avec succèss');
                 return $user;
             });
         } catch (\Throwable $e) {
-            Log::error('DEBUG: échec création agent', [
-                'exception' => get_class($e),
-                'message' => $e->getMessage(),
-                'file' => $e->getFile(),
-                'line' => $e->getLine(),
-                'trace' => $e->getTraceAsString(),
+            Log::error('Erreur lors de la création de l’agent', [
+                'error' => $e->getMessage(),
             ]);
 
             return back()->withInput()->withErrors([
-                'error' => 'Impossible de créer cet agent. Consultez les logs.',
+                'error' => 'Impossible de créer cet agent. Veuillez réessayer.',
             ]);
         }
 
