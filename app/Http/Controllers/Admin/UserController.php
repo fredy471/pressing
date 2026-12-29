@@ -9,6 +9,7 @@ use Illuminate\View\View;
 use App\Http\Requests\Admin\StoreUserRequest;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Str;
+use Illuminate\Support\Facades\Hash;
 use App\Http\Requests\Admin\UpdateUserRequest;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Password;
@@ -61,29 +62,23 @@ class UserController extends Controller
     {
         $data = $request->validated();
 
-        $role = $data['role'] ?? 'agent';
-
+        $role = 'agent';
         $email = $data['email'];
 
-        // Vérifier si l'adresse email existe déjà.
         if (User::where('email', $email)->exists()) {
             return back()
                 ->withInput()
-                ->withErrors([
-                    'email' => 'Impossible d\'utiliser cet adresse.',
-                ]);
+                ->withErrors(['email' => 'Impossible d\'utiliser cette adresse.']);
         }
 
-        $data['password'] = Str::random(64);
+        $data['password'] = Hash::make(Str::random(64));
         $data['created_by'] = auth()->id();
-
-        unset($data['role']);
 
         try {
             $user = DB::transaction(function () use ($data, $role) {
                 $user = User::create($data);
                 $user->assignRole($role);
-                Log::info('compte agent cree avec succèss');
+                Log::info('Compte agent créé avec succès', ['user_id' => $user->id]);
                 return $user;
             });
         } catch (\Throwable $e) {
@@ -97,9 +92,7 @@ class UserController extends Controller
         }
 
         try {
-            $status = Password::sendResetLink([
-                'email' => $user->email,
-            ]);
+            $status = Password::sendResetLink(['email' => $user->email]);
 
             if ($status === Password::RESET_LINK_SENT) {
                 return redirect()

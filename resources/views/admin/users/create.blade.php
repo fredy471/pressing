@@ -28,6 +28,12 @@
                     class="w-full rounded-lg border-muted/20 bg-content focus:border-accent focus:ring-accent text-sm placeholder:text-xs md:placeholder:text-sm" placeholder="01 XX XX XX XX">
             </div>
 
+             <div class="py-2">
+                <label class="block text-sm font-medium text-text mb-1.5 text-start">Domicile</label>
+                <input type="tel" name="domicile" value="{{ old('domicile') }}" required
+                    class="w-full rounded-lg border-muted/20 bg-content focus:border-accent focus:ring-accent text-sm placeholder:text-xs md:placeholder:text-sm" placeholder="01 XX XX XX XX">
+            </div>
+
             <div class="flex gap-3 pt-3">
                 <button type="submit" class="bg-accent text-inverse font-medium text-xs md:text-sm px-6 py-2.5 rounded-full hover:opacity-90 transition">
                     Créer un agent
